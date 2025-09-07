@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="note_saved">Заметка сохранена</string>
+    <string name="note">Заметка</string>
+    <string name="save_note_description">Save note</string>
+    <string name="note_title">Заголовок</string>
+    <string name="note_description_optional">Подробное описание (опционально)</string>
+    <string name="status">Статус</string>
+    <string name="date_in_note">Дата заметки</string>
+    <string name="todo_list">ToDo List</string>
+    <string name="add_note_description">Add note</string>
+    <string name="note_list_is_empty">Список пустой</string>
+    <string name="error_on_load_note">Ошибка загрузки заметки</string>
+    <string name="add_photo">Добавить фото</string>
+</resources>
