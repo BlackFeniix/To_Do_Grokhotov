@@ -13,12 +13,6 @@ interface NoteDao {
     @Query("SELECT * FROM notes")
     fun getAllNotesAsFlow(): Flow<List<NoteEntity>>
 
-    @Query("SELECT * FROM notes WHERE status = :status")
-    suspend fun getNotesByStatus(status: NoteStatus): List<NoteEntity>
-
-    @Query("SELECT * FROM notes WHERE status = :status")
-    fun getNotesByStatusAsFlow(status: NoteStatus): Flow<List<NoteEntity>>
-
     @Query("SELECT * FROM notes WHERE id = :id")
     suspend fun getNoteById(id: Long): NoteEntity
 
