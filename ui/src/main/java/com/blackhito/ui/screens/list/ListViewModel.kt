@@ -25,6 +25,7 @@ class ListViewModel(private val repository: IToDoRepository) :
         reducer = ListReducer(),
     ) {
 
+    // Наблюдение за списком заметок
     private fun observeNotes() {
         viewModelScope.launch {
             repository.getAllNotesAsFlow()
@@ -40,10 +41,12 @@ class ListViewModel(private val repository: IToDoRepository) :
         }
     }
 
+    // Навигация к деталям заметки
     fun onNoteSelected(noteId: Long) {
         sendEffect(ListEffect.NavigateToNoteDetail(noteId))
     }
 
+    // Удаление заметки
     fun deleteNote(note: Note) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

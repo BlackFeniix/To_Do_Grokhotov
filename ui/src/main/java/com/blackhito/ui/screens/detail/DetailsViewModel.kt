@@ -14,47 +14,52 @@ import com.blackhito.ui.screens.detail.mvi.DetailsState
 import kotlinx.coroutines.launch
 
 class DetailsViewModel(
-    private val repository: IToDoRepository,
-    savedStateHandle: SavedStateHandle
+    private val repository: IToDoRepository,   // репозиторий для работы с заметками
+    savedStateHandle: SavedStateHandle         // доступ к параметрам навигации / сохранённого состояния
 ) : BaseViewModel<DetailsState, DetailsEvent, DetailsEffect>(
     initialState = DetailsState(
-        isLoading = true,
-        note = Note()
+        isLoading = true,                     // начальное состояние загрузки
+        note = Note()                          // пустая заметка по умолчанию
     ),
-    reducer = DetailsReducer()
+    reducer = DetailsReducer()                 // редьюсер для обработки событий и обновления состояния
 ) {
     init {
+        // Получаем id заметки из SavedStateHandle, если открыта детальная страница
         val noteId = savedStateHandle.toRoute<Screen.DetailScreen>().noteId
-        loadNoteById(noteId)
+        loadNoteById(noteId)  // загружаем заметку при инициализации
     }
 
+    // Загрузка заметки по id
     fun loadNoteById(noteId: Long) {
         viewModelScope.launch {
-            sendEvent(DetailsEvent.UpdateNoteLoading(true))
+            sendEvent(DetailsEvent.UpdateNoteLoading(true))  // показываем индикатор загрузки
             try {
+                // Если id = 0, создаём новую заметку, иначе получаем из репозитория
                 val note = if (noteId == 0L) Note() else repository.getNoteById(noteId)
-                sendEvent(DetailsEvent.LoadNote(note))
+                sendEvent(DetailsEvent.LoadNote(note))        // обновляем состояние с загруженной заметкой
             } catch (e: Exception) {
-                sendEffect(DetailsEffect.ErrorOnNoteLoading)
+                sendEffect(DetailsEffect.ErrorOnNoteLoading) // эффект ошибки для UI
             } finally {
-                sendEvent(DetailsEvent.UpdateNoteLoading(false))
+                sendEvent(DetailsEvent.UpdateNoteLoading(false)) // скрываем индикатор загрузки
             }
         }
     }
 
+    // Сохранение заметки
     fun saveNote() {
         if (state.value.note.title.isEmpty()) {
+            // Если название пустое — показываем ошибку через эффект
             sendEffect(DetailsEffect.ErrorOnNoteSave("Название пустое"))
         } else {
             val note = state.value.note
             viewModelScope.launch {
                 try {
-                    repository.insertNote(note)
-                    sendEffect(DetailsEffect.NoteSaved) // эффект, чтобы UI показал тост
+                    repository.insertNote(note)              // сохраняем заметку в репозитории
+                    sendEffect(DetailsEffect.NoteSaved)     // эффект для уведомления UI (например, тост)
                 } catch (e: Exception) {
-                    sendEffect(DetailsEffect.ErrorOnNoteSave("Ошибка сохранения"))
+                    sendEffect(DetailsEffect.ErrorOnNoteSave("Ошибка сохранения")) // эффект ошибки
                 } finally {
-                    sendEvent(DetailsEvent.UpdateNoteLoading(false))
+                    sendEvent(DetailsEvent.UpdateNoteLoading(false)) // отключаем индикатор загрузки
                 }
             }
         }
